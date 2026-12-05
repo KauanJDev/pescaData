@@ -7,7 +7,10 @@ from pymongo.errors import (
     ConnectionFailure,
     DuplicateKeyError
 )
-
+from app.routers import (
+    pescadores,
+    embarcacoes,
+)
 from app.db.database import get_client, fechar_conexao
 
 logging.basicConfig(
@@ -32,16 +35,18 @@ app = FastAPI(
     title="PescaData API",
     version="1.0.0",
     description=(
-        "API RESTful para consulta e analise dos dados abertos "
-        "da pesca e aquicultura do Ceara."
+        "API para consulta e analise dos dados abertos da pesca e aquicultura do Ceara"
     ),
     lifespan=lifespan
 )
 
+app.include_router(pescadores.router)
+app.include_router(embarcacoes.router)
+
 @app.exception_handler(PyMongoError)
 async def lidar_erro_banco(request: Request, exc: PyMongoError):
     logger.error(
-        "Falha no MongoDB: %s %s",
+        "Falha no Mongo: %s %s",
         request.method,
         request.url.path,
         exc_info=exc
