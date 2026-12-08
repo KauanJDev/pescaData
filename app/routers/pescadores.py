@@ -1,5 +1,3 @@
-import re
-
 from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 from pymongo import ASCENDING, DESCENDING
