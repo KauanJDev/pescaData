@@ -8,8 +8,11 @@ from pymongo.errors import (
     DuplicateKeyError
 )
 from app.routers import (
+    armadores,
     pescadores,
     embarcacoes,
+    aquicultores,
+    empresas_pesqueiras,
 )
 from app.db.database import get_client, fechar_conexao
 
@@ -42,6 +45,9 @@ app = FastAPI(
 
 app.include_router(pescadores.router)
 app.include_router(embarcacoes.router)
+app.include_router(aquicultores.router)
+app.include_router(armadores.router)
+app.include_router(empresas_pesqueiras.router)
 
 @app.exception_handler(PyMongoError)
 async def lidar_erro_banco(request: Request, exc: PyMongoError):

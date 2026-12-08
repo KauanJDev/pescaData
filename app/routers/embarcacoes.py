@@ -1,5 +1,3 @@
-import re
-
 from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 from pymongo import ASCENDING, DESCENDING
@@ -69,28 +67,17 @@ def listar_embarcacoes(
         if maximo is not None:
             filtro.setdefault(campo, {})["$lte"] = maximo
 
-    campos_ordenacao = {
-         "_id": "_id",
-        "nome": "Nome da Embarcação",
-        "numero_rgp": "Número de Inscrição no RGP (PPP ou RAEP)",
-        "status": "Status",
-        "potencia_hp": "HP",
-        "comprimento": "Comprimento",
-        "ano_construcao": "Ano de Construção"
-    }
-
-    campo_ordenacao = campos_ordenacao[ordenar_por]
     direcao = ASCENDING if ordem == "asc" else DESCENDING
-    ordenar = [(campo_ordenacao, direcao)]
+    ordernacao = [(ordenar_por, direcao)]
 
     if ordenar_por != "_id":
-        ordenar.append(("_id", ASCENDING))
+        ordernacao.append(("_id", ASCENDING))
 
     deslocamento = (pagina - 1) * limite
     total = db.embarcacoes.count_documents(filtro)
 
     documentos = list(
-        db.embarcacoes.find(filtro).sort(ordenar).skip(deslocamento).limit(limite)
+        db.embarcacoes.find(filtro).sort(ordernacao).skip(deslocamento).limit(limite)
     )
 
     for documento in documentos:
