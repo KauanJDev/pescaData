@@ -13,6 +13,7 @@ from app.routers import (
     embarcacoes,
     aquicultores,
     empresas_pesqueiras,
+    estoques_lagosta,
 )
 from app.db.database import get_client, fechar_conexao
 
@@ -48,6 +49,7 @@ app.include_router(embarcacoes.router)
 app.include_router(aquicultores.router)
 app.include_router(armadores.router)
 app.include_router(empresas_pesqueiras.router)
+app.include_router(estoques_lagosta.router)
 
 @app.exception_handler(PyMongoError)
 async def lidar_erro_banco(request: Request, exc: PyMongoError):
