@@ -5,10 +5,15 @@ import logging
 from pathlib import Path
 from pymongo.database import Database
 from app.db.database import get_db
-from scripts.dados_transformacao import (
-    ARQUIVOS,
-    transformar
-)
+
+ARQUIVOS = {
+    "pescadores": "pescadores_ce.csv",
+    "embarcacoes": "embarcacoes_ce.csv",
+    "aquicultores": "aquicultores_ce.csv",
+    "armadores": "armadores_ce.csv",
+    "empresas": "empresas_pesqueiras_ce.csv",
+    "estoques": "estoque_lagosta_ce.csv"
+}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -58,17 +63,7 @@ def importar_colecao(
             delimiter=";"
         )
         for linha in leitor:
-            try:
-                registro = transformar(colecao, linha)
-                documentos.append(registro)
-            except ValueError as erro:
-                ignorados += 1
-                logger.warning(
-                    "%s - linha %d ignorada: %s",
-                    colecao,
-                    leitor.line_num,
-                    erro
-                )
+            documentos.append(linha)
     total = 0
 
     for inicio in range(0, len(documentos), tamanho_lote):
