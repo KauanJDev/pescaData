@@ -1,8 +1,11 @@
 from typing import Literal
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
 from pymongo import ASCENDING, DESCENDING
 from app.db.database import get_db
 from scripts.filtrar_texto import filtro_texto
+from scripts.validar_id import validar_id
+from scripts.serializar_documento import serializar_documento
+from app.schemas.PescadorSchema import PescadorCreate, PescadorUpdate
 
 router = APIRouter(prefix="/pescadores", tags=["Pescadores"])
 
@@ -86,4 +89,60 @@ def listar_pescadores(
         "total_paginas": (total + limite - 1) // limite,
         "dados": documentos
     }
+
+@router.post("", status_code=201)
+def criar_pescador(dados: PescadorCreate):
+    db = get_db()
+    pescador = dados.model_dump()
+    resultado = db.pescadores.insert_one(pescador)
+    pescador["_id"] = str(resultado.inserted_id)
+    return serializar_documento(pescador)
+
+@router.get("/{id}")
+def obter_pescador(id: str):
+    db = get_db()
+    object_id = validar_id(id)
+    pescador = db.pescadores.find_one({"_id": object_id}, {"cpf_mascarado": 0, "nome_mascarado": 0})
+    
+    if not pescador:
+        raise HTTPException(status_code=404, detail="Pescador não encontrado")
+    pescador["_id"] = str(pescador["_id"])
+    return serializar_documento(pescador)
+
+@router.patch("/{id}")
+def atualizar_pescador(id: str, dados: PescadorUpdate):
+    db = get_db()
+    object_id = validar_id(id)
+    pescador = dados.model_dump(exclude_unset=True, exclude_none=True)
+    if not pescador:
+        raise HTTPException(status_code=400, detail="Nenhum dado fornecido para atualização")
+    
+    if ("municipio" in pescador) != ("codigo_ibge" in pescador):
+        raise HTTPException(
+            status_code=422,
+            detail="Informe municipio e codigo IBGE juntos"
+    )
+    pescador_atualizado = db.pescadores.find_one_and_update(
+        {"_id": object_id},
+        {"$set": pescador},
+        return_document=True
+    )
+
+    if not pescador_atualizado:
+        raise HTTPException(status_code=404, detail="Pescador não encontrado")
+    return serializar_documento(pescador_atualizado)
+
+@router.delete("/{id}", status_code=204)
+def excluir_pescador(id: str):
+    db = get_db()
+    resultado = db.pescadores.delete_one({
+        "_id": validar_id(id)
+    })
+
+    if resultado.deleted_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Pescador nao encontrado"
+        )
+    return Response(status_code=204)
     
