@@ -1,6 +1,6 @@
 # PescaData
 
-API REST para consulta e análise de dados abertos da pesca e aquicultura do Ceará, desenvolvida para o Trabalho Prático 3 da disciplina QXD0099 — Desenvolvimento de Software para Persistência, da Universidade Federal do Ceará (UFC), Campus Quixadá.
+API REST para consulta e análise de dados abertos da pesca e aquicultura do Ceará
 
 ## Integrantes
 
