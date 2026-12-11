@@ -22,7 +22,7 @@ def listar_municipios(
     if nome:
         filtro["nome"] = filtro_texto(nome)
     if codigo_ibge:
-        filtro["codigo_ibge"] = codigo_ibgo
+        filtro["codigo_ibge"] = codigo_ibge
 
     pipeline = [
             {"$group": {"_id": {"Municipio": "$Municipio", "Codigo_IBGE": "$Código IBGE"}}},
