@@ -367,11 +367,4 @@ A aplicação possui logs de inicialização, encerramento, importação e falha
 | 500 | Erro interno no banco |
 | 503 | Banco indisponível |
 
-## 10. Observações sobre a versão atual
-
-- O importador utiliza `empresas` e `estoques`; o router de estoque e parte dos índices utilizam `estoques_lagosta` e `empresas_pesqueiras`. O resumo municipal já utiliza as coleções do importador. É necessário manter nomes e tipos compatíveis para que todas as consultas retornem os dados esperados.
-- Os documentos criados pela API usam atributos normalizados, enquanto as estatísticas e relacionamentos municipais utilizam, em parte, cabeçalhos originais dos CSVs. Os resultados podem não incluir registros de ambas as estruturas.
-- A modelagem incorporada está prevista nos schemas, mas não é produzida pelo importador direto. Armadores e empresas possuem seis atributos de origem, além de `_id`; o requisito de oito atributos por coleção precisa ser conferido na base final.
-- O arquivo de exemplo de configuração está nomeado `.envexample`; o enunciado solicita `.env.example`. Os índices precisam ser efetivamente criados no banco, e os resultados dos endpoints devem ser validados pelo Swagger.
-
 Projeto acadêmico destinado à exploração dos recursos de persistência e consulta do MongoDB. Utilize registros fictícios para testar operações de escrita e exclusão, e preserve o mascaramento dos dados pessoais da fonte.
