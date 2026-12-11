@@ -2,6 +2,12 @@
 
 API REST para consulta e análise de dados abertos da pesca e aquicultura do Ceará, desenvolvida para o Trabalho Prático 3 da disciplina QXD0099 — Desenvolvimento de Software para Persistência, da Universidade Federal do Ceará (UFC), Campus Quixadá.
 
+## Integrantes
+
+- Kauan Ferreira
+- Anna Liz Verissimo Mendes
+- Gabriel Fernandes de Sousa
+
 ## 1. Fonte dos dados
 
 Os dados são provenientes do [Ministério da Pesca e Aquicultura (MPA), no Portal Brasileiro de Dados Abertos](https://dados.gov.br/dados/organizacoes/visualizar/ministerio-da-pesca-e-aquicultura).
