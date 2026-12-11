@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
 class AquicultorSchema(BaseModel):
@@ -39,3 +39,8 @@ class AquicultorUpdate(BaseModel):
     municipio: str | None = None
     tipo_registro: Literal["Licença", "Registro"] | None = None
     genero: Literal["Masculino", "Feminino", "Outros"] | None = None
+
+class AquicultoresLote(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=100)
+class AquicultoresLoteUpdate(AquicultoresLote):
+    dados: AquicultorUpdate

@@ -6,6 +6,7 @@ from app.db.database import get_db
 from scripts.filtrar_texto import filtro_texto
 from scripts.validar_id import validar_id
 from scripts.serializar_documento import serializar_documento
+from app.schemas.Aquicultor import AquicultoresLote, AquicultoresLoteUpdate
 
 router = APIRouter(prefix="/aquicultores", tags=["Aquicultores"])
 
@@ -81,6 +82,60 @@ def criar_aquicultor(aquicultor: AquicultorCreate):
     aquicultor_dict["_id"] = str(resultado.inserted_id)
     return serializar_documento(aquicultor_dict)
 
+@router.patch("/lote")
+def atualizar_aquicultores_lote(dados: AquicultoresLoteUpdate):
+    db = get_db()
+
+    ids = [validar_id(id) for id in dados.ids]
+
+    valores = dados.dados.model_dump(
+        exclude_unset=True,
+        exclude_none=True
+    )
+
+    if not valores:
+        raise HTTPException(
+            status_code=400,
+            detail="Nenhum dado fornecido para atualizacao"
+        )
+
+    resultado = db.aquicultores.update_many(
+        {"_id": {"$in": ids}},
+        {"$set": valores}
+    )
+
+    if resultado.matched_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Nenhum aquicultor encontrado"
+        )
+
+    return {
+        "mensagem": "Atualizacao em lote realizada",
+        "encontrados": resultado.matched_count,
+        "atualizados": resultado.modified_count
+    }
+
+@router.delete("/lote")
+def excluir_aquicultores_lote(dados: AquicultoresLote):
+    db = get_db()
+    ids = [validar_id(id) for id in dados.ids]
+
+    resultado = db.aquicultores.delete_many(
+        {"_id": {"$in": ids}}
+    )
+
+    if resultado.deleted_count == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Nenhum aquicultor encontrado"
+        )
+
+    return {
+        "mensagem": "Exclusao em lote realizada",
+        "excluidos": resultado.deleted_count
+    }
+
 @router.get("/{id}")
 def obter_aquicultor(id: str):
     db = get_db()
@@ -104,6 +159,7 @@ def atualizar_aquicultor(id: str, aquicultor: AquicultorUpdate):
     aquicultor_atualizado = db.aquicultores.find_one({"_id": object_id})
     aquicultor_atualizado["_id"] = str(aquicultor_atualizado["_id"])
     return serializar_documento(aquicultor_atualizado)
+
 @router.delete("/{id}", status_code=204)
 def deletar_aquicultor(id: str):
     db = get_db()

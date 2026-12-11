@@ -11,23 +11,26 @@ router = APIRouter(prefix="/municipios", tags=["Municipios"])
 
 @router.get("")
 def listar_municipios(
-    codigo_ibge: int | None = None,
+    codigo_ibge: str | None = None,
     nome: str | None = None,
-    limit: int | None = None
+    limit: int | None = Query(None, ge=1)
 ):
     db = get_db()
 
     filtro = {}
 
     if nome:
-        filtro["nome"] = filtro_texto(nome)
+        filtro["Municipio"] = filtro_texto(nome)
     if codigo_ibge:
-        filtro["codigo_ibge"] = codigo_ibgo
+        filtro["Código IBGE"] = codigo_ibge
 
-    pipeline = [
-            {"$group": {"_id": {"Municipio": "$Municipio", "Codigo_IBGE": "$Código IBGE"}}},
-            {"$project": {"_id": 0, "Municipio": "$_id.Municipio", "Codigo_IBGE": "$_id.Codigo_IBGE"}}
-    ]
+    pipeline = []
+
+    if filtro:
+        pipeline.append({"$match": filtro})
+
+    pipeline.append({"$group": {"_id": {"Municipio": "$Municipio", "Codigo_IBGE": "$Código IBGE"}}})
+    pipeline.append({"$project": {"_id": 0, "Municipio": "$_id.Municipio", "Codigo_IBGE": "$_id.Codigo_IBGE"}})
 
     if limit:
         pipeline.append({"$limit": limit})
@@ -36,59 +39,69 @@ def listar_municipios(
 
     return list(resultado)
 
-
 @router.get("/{codigo_ibge}/resumo")
-def resumo_municipio(codigo_ibge: str, limit: int | None = 5):
+def resumo_municipio(codigo_ibge: int, limit: int | None = 5):
+
     db = get_db()
 
     pipeline = [
-        {"$match": {"codigo_ibge": codigo_ibge.strip()}},
+        {"$match": {"Código IBGE": codigo_ibge}},
+
+        {"$limit": 1},
+
+        {
+            "$addFields": {
+                "cidade_uf": {
+                    "$concat": ["$Municipio", "/", "$UF"]
+                }
+            }
+        },
         {
             "$lookup": {
                 "from": "pescadores",
-                "localField": "codigo_ibge",
-                "foreignField": "codigo_ibge",
+                "localField": "Código IBGE",
+                "foreignField": "Código IBGE",
                 "as": "pescadores",
             }
         },
         {
             "$lookup": {
                 "from": "aquicultores",
-                "localField": "nome",
-                "foreignField": "municipio",
+                "localField": "cidade_uf",
+                "foreignField": "Cidade/UF",
                 "as": "aquicultores",
             }
         },
         {
             "$lookup": {
                 "from": "armadores",
-                "localField": "nome",
-                "foreignField": "municipio",
+                "localField": "Municipio",
+                "foreignField": "cidade",
                 "as": "armadores",
             }
         },
         {
             "$lookup": {
-                "from": "empresas_pesqueiras",
-                "localField": "nome",
-                "foreignField": "municipio",
+                "from": "empresas",
+                "localField": "Municipio",
+                "foreignField": "cidade",
                 "as": "empresas_pesqueiras",
             }
         },
         {
             "$lookup": {
-                "from": "estoques_lagosta",
-                "localField": "nome",
-                "foreignField": "municipio",
+                "from": "estoques",
+                "localField": "Municipio",
+                "foreignField": "Município",
                 "as": "estoques_lagosta",
             }
         },
         {
             "$project": {
                 "_id": 0,
-                "codigo_ibge": 1,
-                "municipio": "$nome",
-                "uf": 1,
+                "Código IBGE": 1,
+                "Municipio": 1,
+                "UF": 1,
                 "totais": {
                     "pescadores": {"$size": "$pescadores"},
                     "aquicultores": {"$size": "$aquicultores"},
@@ -106,6 +119,8 @@ def resumo_municipio(codigo_ibge: str, limit: int | None = 5):
         {
             "$unset": [
                 "pescadores._id",
+                "pescadores.CPF",
+                "pescadores.Nome do Pescador",
                 "pescadores.cpf_mascarado",
                 "pescadores.nome_mascarado",
                 "aquicultores._id",
@@ -116,9 +131,17 @@ def resumo_municipio(codigo_ibge: str, limit: int | None = 5):
         },
     ]
 
-    resultado = list(db.municipios.aggregate(pipeline))
+    resultado = list(
+        db.pescadores.aggregate(
+            pipeline,
+            collation={"locale": "pt", "strength": 1}
+        )
+    )
 
     if not resultado:
-        raise HTTPException(status_code=404, detail="municipio não encontrado")
+        raise HTTPException(
+            status_code=404,
+            detail="Municipio nao encontrado"
+        )
 
     return resultado[0]
