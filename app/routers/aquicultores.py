@@ -112,3 +112,41 @@ def deletar_aquicultor(id: str):
     if resultado.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Aquicultor não encontrado")
     return Response(status_code=204)
+
+@router.get("/estatisticas/aquicultores_por_sistema")
+def aquicultores_por_sistema(limit: int | None = None, decrescente: bool | None = None):
+    db = get_db()
+
+    ordem = -1 if decrescente else 1
+
+    pipeline = [
+        {"$group": {"_id": "$Sistema de cultivo", "qtd_aquicultores": {"$sum": 1}}},
+        {"$sort": {"qtd_aquicultores" : ordem}},
+        {"$project": {"_id": 0, "Sistema de cultivo": "$_id", "qtd_aquicultores": 1}}
+    ]
+
+    if limit:
+        pipeline.append({"$limit": limit})
+
+    resultado = db.aquicultores.aggregate(pipeline)
+
+    return list(resultado)
+
+@router.get("/estatisticas/aquicultores_por_tipo")
+def aquicultores_por_sistema(limit: int | None = None, decrescente: bool | None = None):
+    db = get_db()
+
+    ordem = -1 if decrescente else 1
+
+    pipeline = [
+        {"$group": {"_id": "$Tipo de atividade", "qtd_aquicultores": {"$sum": 1}}},
+        {"$sort": {"qtd_aquicultores" : ordem}},
+        {"$project": {"_id": 0, "Tipo de atividade": "$_id", "qtd_aquicultores": 1}}
+    ]
+
+    if limit:
+        pipeline.append({"$limit": limit})
+
+    resultado = db.aquicultores.aggregate(pipeline)
+
+    return list(resultado)
