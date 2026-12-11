@@ -90,5 +90,48 @@ def listar_embarcacoes(
         "total_paginas": (total + limite - 1) // limite,
         "dados": documentos
     }
-            
 
+@router.get("estatisticas/media_potencia")
+def media_potencia():
+    db = get_db()
+
+    resultado = db.embarcacoes.aggregate([
+        {"$group": {"_id": None, "media_potencia": {"$avg": "$HP"}}},
+        {"$project": {"_id": 0, "media_potencia": 1}}
+    ])
+
+    resultado_lista = list(resultado)
+
+    resultado_lista[0]["media_potencia"] = round(resultado_lista[0]["media_potencia"], 2)
+
+    return resultado_lista
+
+@router.get("estatisticas/media_comprimento")
+def media_comprimento():
+    db = get_db()
+
+    resultado = db.embarcacoes.aggregate([
+        {"$group": {"_id": None, "media_comprimento": {"$avg": "$Comprimento"}}},
+        {"$project": {"_id": 0, "media_comprimento": 1}}
+    ])
+
+    resultado_lista = list(resultado)
+
+    resultado_lista[0]["media_comprimento"] = round(resultado_lista[0]["media_comprimento"], 2)
+
+    return resultado_lista
+
+@router.get("estatisticas/media_tripulacao")
+def media_tripulacao():
+    db = get_db()
+
+    resultado = db.embarcacoes.aggregate([
+        {"$group": {"_id": None, "media_tripulacao": {"$avg": "$Tripulação"}}},
+        {"$project": {"_id": 0, "media_tripulacao": 1}}
+    ])
+
+    resultado_lista = list(resultado)
+
+    resultado_lista[0]["media_tripulacao"] = round(resultado_lista[0]["media_tripulacao"], 2)
+
+    return resultado_lista
