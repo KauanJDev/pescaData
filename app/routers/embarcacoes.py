@@ -90,5 +90,3 @@ def listar_embarcacoes(
         "total_paginas": (total + limite - 1) // limite,
         "dados": documentos
     }
-            
-
