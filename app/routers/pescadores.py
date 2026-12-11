@@ -146,3 +146,79 @@ def excluir_pescador(id: str):
         )
     return Response(status_code=204)
     
+@router.get("/estatisticas/pescadores_por_municipio")
+def pescadores_por_municipio(limit: int | None = None, decrescente: bool | None = None):
+    db = get_db()
+
+    ordem = -1 if decrescente else 1
+
+    pipeline = [
+            {"$group": {"_id": "$Municipio", "qtd_pescadores": {"$sum": 1}}},
+            {"$sort": {"qtd_pescadores" : ordem}},
+            {"$project": {"_id": 0, "Municipio": "$_id", "qtd_pescadores": 1}}
+    ]
+
+    if limit:
+        pipeline.append({"$limit": limit})
+
+
+    resultado = db.pescadores.aggregate(pipeline)
+
+    return list(resultado)
+
+@router.get("/estatisticas/pescadores_por_categoria")
+def pescadores_por_categoria(limit: int | None = None, decrescente: bool | None = None):
+    db = get_db()
+
+    ordem = -1 if decrescente else 1
+
+    pipeline = [
+        {"$group": {"_id": "$Categoria", "qtd_pescadores": {"$sum": 1}}},
+        {"$sort": {"qtd_pescadores" : ordem}},
+        {"$project": {"_id": 0, "Categoria": "$_id", "qtd_pescadores": 1}}
+    ]
+
+    if limit:
+        pipeline.append({"$limit": limit})
+
+    resultado = db.pescadores.aggregate(pipeline)
+
+    return list(resultado) 
+
+@router.get("/estatisticas/pescadores_por_sexo")
+def pescadores_por_sexo(limit: int | None = None, decrescente: bool | None = None):
+    db = get_db()
+
+    ordem = -1 if decrescente else 1
+
+    pipeline = [
+        {"$group": {"_id": "$Sexo", "qtd_pescadores": {"$sum": 1}}},
+        {"$sort": {"qtd_pescadores" : ordem}},
+        {"$project": {"_id": 0, "Categoria": "$_id", "qtd_pescadores": 1}}
+    ]
+
+    if limit:
+        pipeline.append({"$limit": limit})
+
+    resultado = db.pescadores.aggregate(pipeline)
+
+    return list(resultado) 
+
+@router.get("/estatisticas/pescadores_por_escolaridade")
+def pescadores_por_escolaridade(limit: int | None = None, decrescente: bool | None = None):
+    db = get_db()
+
+    ordem = -1 if decrescente else 1
+
+    pipeline = [
+        {"$group": {"_id": "$Nivel Escolaridade", "qtd_pescadores": {"$sum": 1}}},
+        {"$sort": {"qtd_pescadores" : ordem}},
+        {"$project": {"_id": 0, "Categoria": "$_id", "qtd_pescadores": 1}}
+    ]
+
+    if limit:
+        pipeline.append({"$limit": limit})
+
+    resultado = db.pescadores.aggregate(pipeline)
+
+    return list(resultado) 
